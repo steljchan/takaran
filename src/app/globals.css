@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  /* Teks dasar sedikit lebih besar agar nyaman dibaca di HP. */
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-coklat-50 text-tinta antialiased;
+}
+
+/* Area sentuh nyaman untuk input tanggal di HP */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+}
+
+@media print {
+  .tanpa-cetak { display: none !important; }
+  body { background: white; }
+}

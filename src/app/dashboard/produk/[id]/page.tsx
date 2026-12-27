@@ -45,11 +45,11 @@ export default async function UbahProduk({
             <CheckCircle2 className="h-6 w-6" aria-hidden /> Produk tersimpan
           </p>
           <p className="mt-1 text-base text-emerald-900">Lanjutkan dengan salah satu pilihan ini:</p>
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <a href="#takaran" className={gayaTombol("coklat")}>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <a href="#takaran" className={`${gayaTombol("coklat")} whitespace-nowrap`}>
               <Scale className="h-5 w-5" aria-hidden /> Isi takaran
             </a>
-            <TombolTautan href="/dashboard/produk/baru" varian="garis">
+            <TombolTautan href="/dashboard/produk/baru" varian="garis" className="whitespace-nowrap">
               <Plus className="h-5 w-5" aria-hidden /> Tambah produk lain
             </TombolTautan>
             <TombolTautan href="/dashboard/produk" varian="hantu">Selesai</TombolTautan>

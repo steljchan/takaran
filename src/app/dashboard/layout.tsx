@@ -20,7 +20,7 @@ export default async function LayoutDashboard({ children }: { children: React.Re
           <Logo href="/dashboard" terang subjudul={toko.nama} />
           <Lonceng awal={belumDibaca ?? 0} terang />
         </div>
-        <div className="mt-8 flex-1 overflow-y-auto">
+          <div className="tanpa-scrollbar mt-8 flex-1 overflow-y-auto">
           <NavSamping />
         </div>
         <div className="space-y-1 border-t border-white/10 pt-4">

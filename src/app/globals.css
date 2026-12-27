@@ -16,7 +16,6 @@ body {
   @apply bg-coklat-50 text-tinta antialiased;
 }
 
-/* Area sentuh nyaman untuk input tanggal di HP */
 input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   padding: 4px;
@@ -25,4 +24,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @media print {
   .tanpa-cetak { display: none !important; }
   body { background: white; }
+}
+
+.tanpa-scrollbar {
+  scrollbar-width: none;
+}
+.tanpa-scrollbar::-webkit-scrollbar {
+  display: none;
 }

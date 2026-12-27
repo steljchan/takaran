@@ -103,12 +103,16 @@ Butuh Node.js 18.18+ dan akun Supabase gratis.
 
 ## Akun demo untuk juri
 
+Toko contoh: **Nara Rice Bowl**, penjual rice bowl rumahan yang buka Senin–Jumat.
+
 | | |
 | --- | --- |
-| Website | `https://<nama-proyek>.vercel.app` |
-| Email | `<email akun demo>` |
-| Kata sandi | `<kata sandi akun demo>` |
-| Halaman toko | `https://<nama-proyek>.vercel.app/toko/<slug>` |
+| Website | https://takaran-psi.vercel.app |
+| Email | `demo.juri@takaran.id` |
+| Kata sandi | `NaraDemo2026` |
+| Halaman toko (pelanggan, tanpa login) | https://takaran-psi.vercel.app/toko/nara-rice-bowl |
+
+Mohon tidak mengganti kata sandi atau menghapus data agar akun tetap bisa dipakai juri lain.
 
 ## Keamanan data
 

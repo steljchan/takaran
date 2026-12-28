@@ -11,6 +11,7 @@ export function angka(n: number | string | null | undefined, maksDesimal = 2): s
   return Number(n ?? 0).toLocaleString("id-ID", { maximumFractionDigits: maksDesimal });
 }
 
+/** "2026-12-28" -> "Senin, 28 Desember 2026" */
 export function tanggalPanjang(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("id-ID", {
@@ -18,6 +19,7 @@ export function tanggalPanjang(iso: string): string {
   });
 }
 
+/** "2026-12-28" -> "Sen, 28 Des" */
 export function tanggalPendek(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("id-ID", {
@@ -25,10 +27,12 @@ export function tanggalPendek(iso: string): string {
   });
 }
 
+/** Tanggal hari ini di WIB dalam format YYYY-MM-DD. */
 export function hariIni(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(new Date());
 }
 
+/** Hari ISO dari "YYYY-MM-DD": 1 = Senin ... 7 = Minggu. */
 export function hariIso(iso: string): number {
   const [y, m, d] = iso.split("-").map(Number);
   const h = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -52,6 +56,7 @@ export function akhirBulan(iso: string): string {
   return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
 }
 
+/** Terima 08xx / +62xx / 62xx, kembalikan 62xx (format wa.me). */
 export function normalisasiWa(input: string): string | null {
   const digit = input.replace(/\D/g, "");
   let wa = digit;
@@ -100,6 +105,7 @@ export function pesanStatusWa(opsi: {
   return `${sapa}\n\n${isi[opsi.status]}\n\nCek status pesanan: ${opsi.urlLacak}`;
 }
 
+/** Ubah kode galat dari fungsi database menjadi kalimat yang mudah dipahami. */
 export function pesanGalat(message: string | undefined): string {
   const m = message ?? "";
   if (m.includes("PRODUK_TIDAK_DIJUAL")) {
@@ -116,10 +122,19 @@ export function pesanGalat(message: string | undefined): string {
     TANGGAL_TERLALU_JAUH: "Pesanan hanya bisa untuk 90 hari ke depan.",
     KERANJANG_KOSONG: "Pilih minimal satu produk dulu.",
     TOKO_TUTUP: "Toko tidak menerima pesanan pada tanggal itu. Pilih tanggal lain.",
+    PO_DITUTUP: "Pemesanan untuk tanggal itu sudah ditutup. Pilih tanggal lain.",
     ALAMAT_WAJIB: "Alamat wajib diisi untuk pesanan yang diantar.",
     JUMLAH_TIDAK_VALID: "Jumlah pesanan tidak valid.",
     PRODUK_TIDAK_TERSEDIA: "Ada produk yang sudah tidak tersedia. Muat ulang halaman.",
   };
   for (const kunci of Object.keys(peta)) if (m.includes(kunci)) return peta[kunci];
   return "Terjadi kesalahan. Coba lagi sebentar.";
+}
+
+/** Kalimat batas pemesanan, contoh: "H-1 pukul 20.00". null bila tanpa batas (sampai hari-H pukul 23.59). */
+export function teksBatasPesan(batasHari: number | null | undefined, batasJam: string | null | undefined): string | null {
+  const h = batasHari ?? 0;
+  const jam = batasJam ? batasJam.slice(0, 5).replace(":", ".") : null;
+  if (h === 0 && !jam) return null;
+  return `${h === 0 ? "hari-H" : `H-${h}`} pukul ${jam ?? "23.59"}`;
 }

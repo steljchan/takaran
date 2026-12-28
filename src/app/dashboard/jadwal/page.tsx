@@ -4,6 +4,7 @@ import { JudulHalaman, Kartu } from "@/components/ui";
 import { hariIni, tambahHari } from "@/lib/format";
 import type { JadwalKhusus } from "@/lib/types";
 import { FormHariBuka } from "./FormHariBuka";
+import { FormBatasPesan } from "./FormBatasPesan";
 import { KalenderJadwal } from "./KalenderJadwal";
 
 export const metadata: Metadata = { title: "Jadwal jualan" };
@@ -37,7 +38,11 @@ export default async function HalamanJadwal() {
         <FormHariBuka awal={toko.hari_buka ?? [1, 2, 3, 4, 5, 6, 7]} />
       </Kartu>
       <Kartu>
-        <h2 className="text-xl font-extrabold">2. Kalender jualan</h2>
+        <h2 className="mb-4 text-xl font-extrabold">2. Batas waktu pemesanan</h2>
+        <FormBatasPesan awalHari={toko.batas_hari ?? 0} awalJam={toko.batas_jam ?? null} />
+      </Kartu>
+      <Kartu>
+        <h2 className="text-xl font-extrabold">3. Kalender jualan</h2>
         <p className="mb-4 mt-1 text-base text-stone-600">
           Ketuk tanggal untuk mengatur <strong>buka atau libur</strong>, <strong>menu yang dijual</strong>, dan
           <strong> kuota</strong> khusus tanggal itu. Tanggal yang tidak diatur mengikuti hari rutin, semua menu, dan kuota biasa.

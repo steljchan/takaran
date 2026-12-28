@@ -26,6 +26,10 @@ create table public.toko (
   -- Hari jualan rutin per minggu (1 = Senin ... 7 = Minggu). Kosong = jualan tidak tentu.
   hari_buka    smallint[] not null default '{1,2,3,4,5,6,7}'
                check (hari_buka <@ '{1,2,3,4,5,6,7}'::smallint[]),
+  -- Batas pemesanan: PO untuk tanggal D ditutup pada (D - batas_hari) pukul batas_jam WIB.
+  -- batas_jam kosong = sampai pukul 23.59. Nilai bawaan: sampai hari-H pukul 23.59.
+  batas_hari   smallint not null default 0 check (batas_hari between 0 and 7),
+  batas_jam    time,
   dibuat_pada  timestamptz not null default now()
 );
 
@@ -264,6 +268,22 @@ as $$
   );
 $$;
 
+-- Apakah PO untuk tanggal tertentu masih dibuka (dihitung dalam WIB).
+create or replace function public.po_masih_buka(p_owner uuid, p_tanggal date)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (select (now() at time zone 'Asia/Jakarta')
+            < ((p_tanggal - t.batas_hari)::timestamp + coalesce(t.batas_jam, time '24:00'))
+     from public.toko t where t.id = p_owner),
+    false
+  );
+$$;
+
 -- Kuota sebuah produk pada satu tanggal; null berarti tidak dijual.
 create or replace function public.kuota_tanggal(p_produk uuid, p_tanggal date)
 returns integer
@@ -294,7 +314,7 @@ $$;
 
 -- 5. FUNGSI PUBLIK (untuk pelanggan tanpa login)
 
--- Etalase toko: hanya nama, foto, harga. Takaran & HPP tidak ikut.
+-- Etalase toko: ditambah info batas pemesanan.
 create or replace function public.toko_publik(p_slug text)
 returns json
 language sql
@@ -307,6 +327,8 @@ as $$
     'slug',  t.slug,
     'no_wa', t.no_wa,
     'alamat', t.alamat,
+    'batas_hari', t.batas_hari,
+    'batas_jam', to_char(t.batas_jam, 'HH24:MI'),
     'produk', coalesce((
       select json_agg(json_build_object(
                'id', p.id, 'nama', p.nama, 'deskripsi', p.deskripsi,
@@ -321,7 +343,7 @@ as $$
   where t.slug = p_slug;
 $$;
 
--- Daftar tanggal buka (hari ini sampai p_hari ke depan, maks. 90) untuk halaman toko.
+-- Daftar tanggal buka: tanggal yang PO-nya sudah ditutup tidak ditampilkan.
 create or replace function public.tanggal_buka(p_slug text, p_hari integer default 60)
 returns table (tanggal date)
 language sql
@@ -336,7 +358,9 @@ as $$
     public.hari_ini_wib() + least(greatest(p_hari, 1), 90),
     interval '1 day'
   ) as d
-  where t.slug = p_slug and public.toko_buka(t.id, d::date)
+  where t.slug = p_slug
+    and public.toko_buka(t.id, d::date)
+    and public.po_masih_buka(t.id, d::date)
   order by 1;
 $$;
 
@@ -361,7 +385,7 @@ as $$
   where t.slug = p_slug and k.kuota is not null;
 $$;
 
--- Membuat pesanan + validasi kuota secara atomik.
+-- Membuat pesanan + validasi kuota secara atomik (ditambah cek batas waktu PO).
 -- p_items: [{"produk_id": "...", "qty": 2}, ...]
 create or replace function public.buat_pesanan(
   p_slug     text,
@@ -396,6 +420,7 @@ begin
   if p_tanggal < public.hari_ini_wib() then raise exception 'TANGGAL_LEWAT'; end if;
   if p_tanggal > public.hari_ini_wib() + 90 then raise exception 'TANGGAL_TERLALU_JAUH'; end if;
   if not public.toko_buka(v_toko.id, p_tanggal) then raise exception 'TOKO_TUTUP'; end if;
+  if not public.po_masih_buka(v_toko.id, p_tanggal) then raise exception 'PO_DITUTUP'; end if;
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'KERANJANG_KOSONG';
   end if;
@@ -662,6 +687,7 @@ to anon, authenticated;
 
 revoke execute on function
   public.toko_buka(uuid, date),
+  public.po_masih_buka(uuid, date),
   public.kuota_tanggal(uuid, date),
   public.rekap_produksi(date, date),
   public.rekap_bahan(date, date),
@@ -670,6 +696,7 @@ from public, anon;
 
 grant execute on function
   public.toko_buka(uuid, date),
+  public.po_masih_buka(uuid, date),
   public.kuota_tanggal(uuid, date),
   public.rekap_produksi(date, date),
   public.rekap_bahan(date, date),

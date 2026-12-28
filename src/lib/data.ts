@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Toko } from "@/lib/types";
 
+/** Ambil penjual yang sedang login beserta tokonya (di-cache per request). */
 export const ambilSesi = cache(async () => {
   const supabase = await createClient();
   const {
@@ -11,9 +12,11 @@ export const ambilSesi = cache(async () => {
   } = await supabase.auth.getUser();
   if (!user) redirect("/masuk");
 
-  const kolom = "id, slug, nama, no_wa, alamat, hari_buka";
+  const kolom = "id, slug, nama, no_wa, alamat, hari_buka, batas_hari, batas_jam";
   let { data: toko } = await supabase.from("toko").select(kolom).eq("id", user.id).maybeSingle();
 
+  // Akun tanpa baris toko (misalnya didaftarkan sebelum skema database dipasang):
+  // buatkan tokonya otomatis agar tidak terjadi putaran redirect.
   if (!toko) {
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
     const nama = String(meta.nama_toko ?? "").trim() || "Toko Saya";
@@ -26,13 +29,14 @@ export const ambilSesi = cache(async () => {
       .insert({ id: user.id, slug, nama, no_wa: noWa })
       .select(kolom)
       .single();
-    if (!baru) redirect("/keluar?galat=akun"); 
+    if (!baru) redirect("/keluar?galat=akun"); // keluarkan sesi, bukan memutar ke /masuk
     toko = baru;
   }
 
   return { supabase, user, toko: toko as Toko };
 });
 
+/** URL dasar situs, untuk tautan toko dan tautan lacak di pesan WhatsApp. */
 export async function urlDasar(): Promise<string> {
   const { headers } = await import("next/headers");
   const h = await headers();

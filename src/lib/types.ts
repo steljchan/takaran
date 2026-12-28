@@ -8,8 +8,13 @@ export interface Toko {
   no_wa: string;
   alamat: string | null;
   hari_buka: number[];
+  /** PO ditutup H-batas_hari (0 = hari-H). */
+  batas_hari: number;
+  /** Jam tutup "HH:MM:SS" (WIB); null = sampai akhir hari. */
+  batas_jam: string | null;
 }
 
+/** Pengaturan menu per tanggal: dijual=false tidak dijual; kuota null = kuota biasa. */
 export interface MenuTanggal {
   produk_id: string;
   tanggal: string;
@@ -17,6 +22,7 @@ export interface MenuTanggal {
   kuota: number | null;
 }
 
+/** Pengecualian jadwal per tanggal: buka=false libur, buka=true buka khusus. */
 export interface JadwalKhusus {
   tanggal: string;
   buka: boolean;
@@ -98,6 +104,8 @@ export interface TokoPublik {
   slug: string;
   no_wa: string;
   alamat: string | null;
+  batas_hari?: number;
+  batas_jam?: string | null;
   produk: ProdukPublik[];
 }
 
@@ -149,4 +157,5 @@ export interface HppProduk {
   jumlah_bahan: number;
 }
 
+/** Hasil Server Action yang dipakai bersama useActionState. */
 export type HasilAksi = { ok: boolean; pesan: string } | null;

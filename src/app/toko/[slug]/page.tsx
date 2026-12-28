@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MapPin, MessageCircle } from "lucide-react";
+import { Clock, MapPin, MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/Logo";
-import { hariIni, tampilWa, tautanWa } from "@/lib/format";
+import { hariIni, tampilWa, tautanWa, teksBatasPesan } from "@/lib/format";
 import type { TokoPublik } from "@/lib/types";
 import { FormPesan } from "./FormPesan";
 
@@ -26,6 +26,7 @@ export default async function HalamanToko({ params }: { params: Promise<{ slug: 
   const supabase = await createClient();
   const { data: buka } = await supabase.rpc("tanggal_buka", { p_slug: slug, p_hari: 60 });
   const tanggalBuka = ((buka ?? []) as { tanggal: string }[]).map((b) => String(b.tanggal).slice(0, 10));
+  const batas = teksBatasPesan(toko.batas_hari, toko.batas_jam);
 
   return (
     <div className="min-h-dvh pb-36 lg:pb-10">
@@ -48,6 +49,11 @@ export default async function HalamanToko({ params }: { params: Promise<{ slug: 
             {toko.alamat && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-4 w-4" aria-hidden /> {toko.alamat}
+              </span>
+            )}
+            {batas && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-4 w-4" aria-hidden /> Pesanan ditutup {batas}
               </span>
             )}
           </p>

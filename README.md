@@ -108,7 +108,7 @@ Toko contoh: **Nara Rice Bowl**, penjual rice bowl rumahan yang buka Senin–Jum
 | | |
 | --- | --- |
 | Website | https://takaran-psi.vercel.app |
-| Email | `demo.juri@takaran.id` |
+| Email | `demo@takaran.id` |
 | Kata sandi | `NaraDemo2026` |
 | Halaman toko (pelanggan, tanpa login) | https://takaran-psi.vercel.app/toko/nara-rice-bowl |
 
